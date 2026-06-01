@@ -14,7 +14,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: git@gitlab.com:phonemyattayzarkyaw/k8s-deployment-sar-mel.git
+    repoURL: https://gitlab.com/phonemyattayzarkyaw/k8s-deployment-sar-mel.git
     targetRevision: main
     path: helm/sar-mel-backend
     helm:
