@@ -28,3 +28,10 @@ autoscaling:
 
 config:
   apiBaseUrl: "/api/v1"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+  automount: true
+
