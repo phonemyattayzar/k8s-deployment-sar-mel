@@ -4,16 +4,20 @@ metadata:
   name: {{ include "sar-mel-frontend.fullname" . }}
   labels:
     {{- include "sar-mel-frontend.labels" . | nindent 4 }}
+  {{- if .Values.service }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- end }}
 spec:
+  {{- if .Values.service }}
   type: {{ .Values.service.type }}
   ports:
     - port: {{ .Values.service.port }}
       targetPort: http
       protocol: TCP
       name: http
+  {{- end }}
   selector:
     {{- include "sar-mel-frontend.selectorLabels" . | nindent 4 }}

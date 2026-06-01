@@ -29,6 +29,8 @@ database:
   port: 5432
 
 secret:
+  postgresUser: postgres
+  postgresDb: sar_mel
   postgresPassword: dev-postgres-password
   secretKey: dev-jwt-secret-change-me
 
@@ -44,4 +46,15 @@ serviceAccount:
   annotations: {}
   name: ""
   automount: true
+
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+
+config:
+  algorithm: "HS256"
+  accessTokenExpireMinutes: "11520"
+
+
 
