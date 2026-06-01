@@ -40,6 +40,8 @@ migration:
 persistence:
   enabled: true
   size: 2Gi
+  accessMode: ReadWriteOnce
+  mountPath: /app/uploads
 
 serviceAccount:
   create: true
