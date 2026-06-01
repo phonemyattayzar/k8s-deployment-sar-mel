@@ -20,7 +20,6 @@ spec:
     helm:
       releaseName: sar-mel-frontend
       valueFiles:
-        - values.yaml
         - values-dev.yaml
       parameters:
         - name: image.tag
