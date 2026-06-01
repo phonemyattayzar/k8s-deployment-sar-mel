@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sar-mel-frontend-dev
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app.kubernetes.io/part-of: sar-mel
+    app.kubernetes.io/component: frontend
+    environment: dev
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@gitlab.com:phonemyattayzarkyaw/k8s-deployment-sar-mel.git
+    targetRevision: main
+    path: helm/sar-mel-frontend
+    helm:
+      releaseName: sar-mel-frontend
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+      parameters:
+        - name: image.tag
+          value: dev
+        - name: backend.serviceNamespace
+          value: sar-mel-dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sar-mel-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

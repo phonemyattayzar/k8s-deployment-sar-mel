@@ -1,0 +1,26 @@
+# App-of-Apps pattern: deploy all Sar Mel environments from one Argo CD Application.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sar-mel
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: sar-mel
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@gitlab.com:phonemyattayzarkyaw/k8s-deployment-sar-mel.git
+    targetRevision: main
+    path: argocd/applications
+    directory:
+      recurse: false
+      include: "*-dev.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
