@@ -1,0 +1,123 @@
+# Default values for sar-mel-backend.
+# Override per environment with values-dev.yaml / values-prod.yaml or Argo CD helm.valueFiles.
+
+replicaCount: 2
+
+image:
+  repository: registry.example.com/sar-mel/backend
+  tag: "" # defaults to Chart.appVersion
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: api.sar-mel.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 75
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Application configuration (non-sensitive)
+config:
+  algorithm: HS256
+  accessTokenExpireMinutes: 11520
+
+# Sensitive values — prefer External Secrets Operator in production.
+# When existingSecret is set, the chart will not create a Secret resource.
+existingSecret: ""
+secret:
+  secretKey: "change-me-in-production"
+  postgresUser: postgres
+  postgresPassword: "change-me-in-production"
+  postgresDb: food_db
+
+database:
+  # Full JDBC-style URL. When empty, built from host/port/user/password/db below.
+  url: ""
+  host: postgres
+  port: 5432
+
+# Run Alembic migrations before pods start (recommended for GitOps)
+migration:
+  enabled: true
+  backoffLimit: 3
+
+# Persistent volume for uploaded menu images
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /app/static/uploads
+
+extraEnv: []
+extraVolumeMounts: []
+extraVolumes: []

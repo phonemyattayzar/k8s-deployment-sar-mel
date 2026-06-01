@@ -1,0 +1,93 @@
+replicaCount: 2
+
+image:
+  repository: registry.example.com/sar-mel/frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  fsGroup: 101
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: app.sar-mel.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Backend service for nginx reverse proxy (same cluster)
+backend:
+  # In-cluster service name of the backend release
+  serviceName: sar-mel-backend
+  servicePort: 8000
+  # When true, nginx proxies /api/v1 and /static to the backend
+  proxyApi: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Build-time API base (baked into static assets when proxyApi=false)
+config:
+  apiBaseUrl: "/api/v1"
+
+extraEnv: []

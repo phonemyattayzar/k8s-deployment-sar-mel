@@ -1,0 +1,50 @@
+replicaCount: 2
+
+image:
+  repository: registry.example.com/sar-mel/backend
+  tag: prod
+  pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: api.sar-mel.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: sar-mel-api-tls
+      hosts:
+        - api.sar-mel.example.com
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+
+# Production: point to managed PostgreSQL or in-cluster HA Postgres
+database:
+  host: postgres.sar-mel-prod.svc.cluster.local
+  port: 5432
+
+# Use External Secrets — chart Secret creation disabled when set
+existingSecret: sar-mel-backend-secrets
+
+migration:
+  enabled: true
+
+persistence:
+  enabled: true
+  storageClass: gp3
+  size: 20Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
