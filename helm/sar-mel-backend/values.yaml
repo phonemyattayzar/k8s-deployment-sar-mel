@@ -30,7 +30,7 @@ database:
 
 secret:
   postgresUser: postgres
-  postgresDb: sar_mel
+  postgresDb: food_db
   postgresPassword: dev-postgres-password
   secretKey: dev-jwt-secret-change-me
 
