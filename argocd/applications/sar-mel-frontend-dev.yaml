@@ -23,7 +23,7 @@ spec:
         - values-dev.yaml
       parameters:
         - name: image.tag
-          value: sar-mel-frontend-latest
+          value: sar-mel-frontend
         - name: backend.serviceNamespace
           value: sar-mel-dev
   destination:
