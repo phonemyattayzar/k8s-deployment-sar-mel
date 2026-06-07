@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: 474668404370.dkr.ecr.ap-southeast-1.amazonaws.com/dev-registry
-  tag: sar-mel-frontend-latest
+  repository: 474668404370.dkr.ecr.ap-southeast-1.amazonaws.com/sar-mel/sar-mel-frontend
+  tag: latest
   pullPolicy: Always
 
 imagePullSecrets:
@@ -10,7 +10,7 @@ imagePullSecrets:
 
 ingress:
   enabled: true
-  className: traefik
+  className: nginx
   hosts:
     - host: sar-mel.mm.net
       paths:
